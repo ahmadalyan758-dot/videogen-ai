@@ -1,0 +1,746 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090713">
+<title>VIDEOGEN AI - Video Studio</title>
+
+<style>
+:root {
+  --bg:#090713;
+  --panel:#151225;
+  --panel2:#1d1931;
+  --purple:#9875ff;
+  --pink:#db83ff;
+  --text:#f7f4ff;
+  --muted:#9993ae;
+  --border:#302944;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 80% 0%,#26153e 0%,transparent 45%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,Arial,sans-serif;
+  min-height:100vh;
+}
+
+button,input,textarea,select {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+header {
+  height:70px;
+  padding:0 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  background:#0c0a17ed;
+  position:sticky;
+  top:0;
+  z-index:10;
+  backdrop-filter:blur(15px);
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.logo {
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:linear-gradient(135deg,#8055fa,#d47cff);
+  font-size:22px;
+  box-shadow:0 0 22px #9464ff55;
+}
+
+.brand-name {
+  font-weight:800;
+  letter-spacing:.4px;
+}
+
+.brand-name span {
+  color:#b18cff;
+}
+
+.online {
+  font-size:11px;
+  color:#55e7b0;
+  background:#143328;
+  padding:7px 10px;
+  border-radius:20px;
+}
+
+main {
+  max-width:720px;
+  margin:auto;
+  padding:25px 17px 60px;
+}
+
+.hero {
+  text-align:center;
+  padding:38px 8px 32px;
+}
+
+.hero-tag {
+  color:#c3a9ff;
+  background:#211735;
+  border:1px solid #493568;
+  padding:8px 13px;
+  display:inline-block;
+  border-radius:30px;
+  font-size:11px;
+  letter-spacing:1px;
+  margin-bottom:18px;
+}
+
+.hero h1 {
+  font-size:clamp(30px,7vw,48px);
+  line-height:1.12;
+  letter-spacing:-1.5px;
+}
+
+.gradient {
+  background:linear-gradient(90deg,#a78bff,#e1a0ff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero p {
+  color:var(--muted);
+  margin-top:13px;
+  line-height:1.6;
+  font-size:14px;
+}
+
+.panel {
+  background:linear-gradient(145deg,#1b1730,#121020);
+  border:1px solid var(--border);
+  padding:19px;
+  border-radius:19px;
+  margin-bottom:17px;
+  box-shadow:0 12px 40px #0002;
+}
+
+.heading {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:15px;
+  font-weight:700;
+  margin-bottom:15px;
+}
+
+.number {
+  width:27px;
+  height:27px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  background:#382858;
+  color:#c7aaff;
+  font-size:12px;
+}
+
+.modes {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+
+.mode {
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:#151225;
+  color:white;
+  padding:13px 5px;
+  text-align:center;
+  min-height:93px;
+}
+
+.mode.active {
+  border-color:#a37aff;
+  background:#30204a;
+  box-shadow:inset 0 0 18px #a477ff20;
+}
+
+.mode .emoji {
+  font-size:23px;
+  display:block;
+  margin-bottom:9px;
+}
+
+.mode small {
+  font-size:11px;
+  color:#c7c0d9;
+}
+
+textarea {
+  width:100%;
+  min-height:135px;
+  padding:15px;
+  border-radius:13px;
+  border:1px solid var(--border);
+  background:#0e0c1a;
+  color:white;
+  resize:vertical;
+  outline:none;
+  line-height:1.6;
+}
+
+textarea:focus,input:focus,select:focus {
+  border-color:var(--purple);
+  outline:1px solid #9875ff55;
+}
+
+textarea::placeholder {
+  color:#777188;
+}
+
+.prompt-bottom {
+  display:flex;
+  justify-content:space-between;
+  margin-top:10px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.upload {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:9px;
+  padding:25px 12px;
+  border:1.5px dashed #7355a4;
+  background:#171328;
+  border-radius:14px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.upload .big {
+  font-size:30px;
+}
+
+.upload strong {
+  color:#c7b1ff;
+  font-size:13px;
+}
+
+.upload small {
+  color:var(--muted);
+  font-size:11px;
+}
+
+#media {
+  display:none;
+}
+
+.preview {
+  width:100%;
+  max-height:280px;
+  object-fit:contain;
+  background:#080710;
+  border-radius:12px;
+  margin-top:13px;
+}
+
+.hidden {
+  display:none!important;
+}
+
+.settings {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+}
+
+.field label {
+  display:block;
+  color:#b8b0c9;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+select {
+  width:100%;
+  padding:13px 9px;
+  color:white;
+  background:#0e0c1a;
+  border:1px solid var(--border);
+  border-radius:11px;
+}
+
+.generate {
+  width:100%;
+  border:0;
+  border-radius:14px;
+  padding:17px;
+  color:white;
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:.5px;
+  background:linear-gradient(100deg,#7954ef,#b56be8);
+  box-shadow:0 8px 25px #8454ef44;
+  transition:.2s;
+}
+
+.generate:active {
+  transform:scale(.98);
+}
+
+.generate:disabled {
+  opacity:.55;
+  cursor:wait;
+}
+
+.result {
+  margin-top:18px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  background:#131020;
+  color:#c5bad9;
+  font-size:13px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.result strong {
+  color:#c39aff;
+}
+
+#output {
+  width:100%;
+  margin-top:14px;
+  border-radius:13px;
+}
+
+.download {
+  display:block;
+  margin-top:13px;
+  padding:13px;
+  text-align:center;
+  background:#263b32;
+  color:#7cf0ba;
+  border-radius:10px;
+  text-decoration:none;
+}
+
+footer {
+  text-align:center;
+  padding:25px 10px;
+  color:#777188;
+  font-size:11px;
+}
+
+@media(max-width:400px) {
+  .modes { gap:5px; }
+  .mode { padding:11px 3px; }
+  .mode small { font-size:10px; }
+  .panel { padding:14px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">✦</div>
+    <div class="brand-name">VIDEO<span>GEN</span> AI</div>
+  </div>
+  <div class="online">● READY</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="hero-tag">✦ AI VIDEO CREATION STUDIO</div>
+  <h1>Bring Your Ideas<br><span class="gradient">To Life.</span></h1>
+  <p>Create cinematic videos from text, images and video clips using AI.</p>
+</section>
+
+<section class="panel">
+  <div class="heading">
+    <span class="number">01</span>
+    Choose creation mode
+  </div>
+
+  <div class="modes">
+    <button class="mode active" data-mode="text">
+      <span class="emoji">✍️</span>
+      <small>Text to Video</small>
+    </button>
+    <button class="mode" data-mode="image">
+      <span class="emoji">🖼️</span>
+      <small>Image to Video</small>
+    </button>
+    <button class="mode" data-mode="video">
+      <span class="emoji">🎬</span>
+      <small>Video Transform</small>
+    </button>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="heading">
+    <span class="number">02</span>
+    Describe your vision
+  </div>
+
+  <textarea id="prompt"
+  maxlength="3000"
+  placeholder="Describe your dream video...
+
+Example: A pearl-white luxury SUV driving through a beautiful mountain road at golden hour, cinematic drone camera, realistic lighting, 4K quality..."></textarea>
+
+  <div class="prompt-bottom">
+    <span>✦ Be descriptive for better results</span>
+    <span id="counter">0 / 3000</span>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="heading">
+    <span class="number">03</span>
+    Upload your media
+  </div>
+
+  <label class="upload" for="media">
+    <span class="big">☁️</span>
+    <strong>Tap to upload image or video</strong>
+    <small>JPG, PNG, WEBP, MP4 or WEBM • Maximum 20MB</small>
+  </label>
+
+  <input type="file" id="media"
+  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+
+  <div id="fileName" class="prompt-bottom"></div>
+
+  <img id="imagePreview" class="preview hidden" alt="Image preview">
+
+  <video id="videoPreview" class="preview hidden"
+  controls playsinline></video>
+
+  <button id="removeMedia"
+  class="hidden"
+  style="margin-top:12px;padding:9px;background:#38212e;color:#ffb4c4;border:0;border-radius:8px;">
+  Remove uploaded media
+  </button>
+</section>
+
+<section class="panel">
+  <div class="heading">
+    <span class="number">04</span>
+    Customize your video
+  </div>
+
+  <div class="settings">
+
+    <div class="field">
+      <label>Visual style</label>
+      <select id="style">
+        <option>Realistic cinematic</option>
+        <option>Professional commercial</option>
+        <option>Ultra realistic</option>
+        <option>3D animation</option>
+        <option>Anime</option>
+        <option>Documentary</option>
+        <option>Fantasy</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Duration</label>
+      <select id="duration">
+        <option value="30">30 seconds</option>
+        <option value="45">45 seconds</option>
+        <option value="60">60 seconds</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Aspect ratio</label>
+      <select id="ratio">
+        <option value="16:9">16:9 Landscape</option>
+        <option value="9:16">9:16 Portrait</option>
+        <option value="1:1">1:1 Square</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Resolution target</label>
+      <select id="resolution">
+        <option value="1080p">1080p Full HD</option>
+        <option value="4K">4K UHD</option>
+      </select>
+    </div>
+
+  </div>
+</section>
+
+<button class="generate" id="generate">
+  ✦ GENERATE MY VIDEO
+</button>
+
+<div class="result" id="result" aria-live="polite">
+  <strong>✦ Your creative studio is ready.</strong><br>
+  Describe your video and configure your settings to begin.
+</div>
+
+<video id="output" class="hidden" controls playsinline></video>
+
+<a id="download" class="download hidden"
+download="videogen-ai.mp4">
+⬇ Download your video
+</a>
+
+</main>
+
+<footer>
+  <div style="color:#b18cff;font-weight:bold;margin-bottom:8px;">
+    ✦ VIDEOGEN AI
+  </div>
+  CREATE • IMAGINE • INSPIRE<br>
+  © 2026 VIDEOGEN AI
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const promptInput = $("prompt");
+const mediaInput = $("media");
+const result = $("result");
+const generateButton = $("generate");
+
+let selectedFile = null;
+let previewUrl = null;
+let currentMode = "text";
+
+document.querySelectorAll(".mode").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".mode")
+      .forEach(item => item.classList.remove("active"));
+
+    button.classList.add("active");
+    currentMode = button.dataset.mode;
+
+    const placeholders = {
+      text: "Describe the video you want to create...",
+      image: "Describe how your uploaded image should come to life...",
+      video: "Describe how you want your uploaded video transformed..."
+    };
+
+    promptInput.placeholder = placeholders[currentMode];
+  });
+});
+
+promptInput.addEventListener("input", () => {
+  $("counter").textContent =
+    promptInput.value.length + " / 3000";
+});
+
+mediaInput.addEventListener("change", () => {
+  const file = mediaInput.files[0];
+
+  if (!file) return;
+
+  const allowed = [
+    "image/jpeg","image/png","image/webp",
+    "video/mp4","video/webm"
+  ];
+
+  if (!allowed.includes(file.type)) {
+    alert("Please select a supported image or video.");
+    mediaInput.value = "";
+    return;
+  }
+
+  if (file.size > 20 * 1024 * 1024) {
+    alert("File size must be under 20MB.");
+    mediaInput.value = "";
+    return;
+  }
+
+  clearMedia();
+
+  selectedFile = file;
+  previewUrl = URL.createObjectURL(file);
+
+  $("fileName").textContent = file.name;
+
+  if (file.type.startsWith("image/")) {
+    $("imagePreview").src = previewUrl;
+    $("imagePreview").classList.remove("hidden");
+  } else {
+    $("videoPreview").src = previewUrl;
+    $("videoPreview").classList.remove("hidden");
+  }
+
+  $("removeMedia").classList.remove("hidden");
+});
+
+function clearMedia() {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+  previewUrl = null;
+  selectedFile = null;
+
+  $("imagePreview").classList.add("hidden");
+  $("videoPreview").classList.add("hidden");
+
+  $("imagePreview").removeAttribute("src");
+  $("videoPreview").removeAttribute("src");
+
+  $("fileName").textContent = "";
+  $("removeMedia").classList.add("hidden");
+  mediaInput.value = "";
+}
+
+$("removeMedia").addEventListener("click", clearMedia);
+
+function showMessage(title, message) {
+  result.innerHTML = "";
+
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.style.marginTop = "7px";
+  paragraph.textContent = message;
+
+  result.append(strong, paragraph);
+}
+
+generateButton.addEventListener("click", async () => {
+  const prompt = promptInput.value.trim();
+
+  if (prompt.length < 5) {
+    showMessage("Prompt required", "Please describe your video first.");
+    return;
+  }
+
+  if (currentMode === "image" &&
+      (!selectedFile || !selectedFile.type.startsWith("image/"))) {
+    showMessage("Image required", "Upload an image for image-to-video mode.");
+    return;
+  }
+
+  if (currentMode === "video" &&
+      (!selectedFile || !selectedFile.type.startsWith("video/"))) {
+    showMessage("Video required", "Upload a video for transformation mode.");
+    return;
+  }
+
+  generateButton.disabled = true;
+  generateButton.textContent = "⏳ SUBMITTING...";
+
+  const data = new FormData();
+
+  data.append("prompt", prompt);
+  data.append("style", $("style").value);
+  data.append("duration", $("duration").value);
+  data.append("ratio", $("ratio").value);
+  data.append("resolution", $("resolution").value);
+  data.append("mode", currentMode);
+
+  if (selectedFile) {
+    data.append("media", selectedFile);
+  }
+
+  try {
+    showMessage("Connecting to VIDEOGEN AI", "Sending your request...");
+
+    const response = await fetch("/api/jobs", {
+      method:"POST",
+      body:data
+    });
+
+    const job = await response.json();
+
+    if (!response.ok) {
+      throw new Error(job.error || "Request failed.");
+    }
+
+    if (job.status === "demo") {
+      showMessage(
+        "✓ Request received!",
+        "Your project was successfully received by the backend. Demo mode is active. A real AI video provider must be connected before actual video generation."
+      );
+      return;
+    }
+
+    showMessage(
+      "Generation started",
+      "Your video request is being processed. Job ID: " + job.id
+    );
+
+    for (let i = 0; i < 120; i++) {
+      await new Promise(resolve => setTimeout(resolve, 5000));
+
+      const statusResponse = await fetch(
+        "/api/jobs/" + encodeURIComponent(job.id)
+      );
+
+      if (!statusResponse.ok) {
+        throw new Error("Unable to check generation status.");
+      }
+
+      const status = await statusResponse.json();
+
+      if (status.status === "failed") {
+        throw new Error(status.message || "Generation failed.");
+      }
+
+      if (status.status === "completed" && status.video_url) {
+        $("output").src = status.video_url;
+        $("output").classList.remove("hidden");
+
+        $("download").href = status.video_url;
+        $("download").classList.remove("hidden");
+
+        showMessage("✓ Video completed!", "Your video is ready.");
+        return;
+      }
+
+      showMessage(
+        "Generating your video...",
+        "Current status: " + status.status
+      );
+    }
+
+    throw new Error("Generation is taking longer. Check again later.");
+
+  } catch (error) {
+    showMessage("Something went wrong", error.message);
+  } finally {
+    generateButton.disabled = false;
+    generateButton.textContent = "✦ GENERATE MY VIDEO";
+  }
+});
+</script>
+
+</body>
+</html>
